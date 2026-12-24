@@ -12,9 +12,7 @@
       --texto: #3d2932;
     }
 
-
     * { box-sizing: border-box; }
-
 
     body {
       margin: 0;
@@ -30,10 +28,188 @@
         linear-gradient(135deg, #ffe7ef, #ffc8d9);
     }
 
-
     .card {
       width: min(520px, calc(100vw - 32px));
       min-height: 360px;
       padding: 42px 24px 28px;
       text-align: center;
       background: rgba(255, 255, 255, 0.92);
+      border: 3px solid rgba(255, 93, 143, 0.25);
+      border-radius: 28px;
+      box-shadow: 0 18px 50px rgba(184, 69, 108, 0.22);
+      position: relative;
+      z-index: 1;
+    }
+
+    .emoji {
+      font-size: 56px;
+      margin-bottom: 8px;
+      animation: flutuar 1.8s ease-in-out infinite;
+    }
+
+    h1 {
+      margin: 8px 0 34px;
+      font-size: clamp(25px, 7vw, 38px);
+      line-height: 1.2;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      min-height: 82px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      font: 800 18px "Trebuchet MS", Arial, sans-serif;
+      box-shadow: 0 8px 18px rgba(61, 41, 50, 0.14);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #sim {
+      min-width: 116px;
+      height: 54px;
+      color: white;
+      background: var(--verde);
+    }
+
+    #sim:hover { transform: scale(1.08); box-shadow: 0 10px 22px rgba(86, 184, 112, 0.35); }
+
+    #nao {
+      position: relative;
+      z-index: 20;
+      min-width: 116px;
+      height: 54px;
+      color: #56333e;
+      background: #efeff3;
+    }
+
+    #nao.fugindo {
+      position: fixed;
+    }
+
+    #nao:hover { box-shadow: 0 10px 22px rgba(61, 41, 50, 0.18); }
+
+    .sucesso {
+      display: none;
+      padding: 18px 10px 4px;
+    }
+
+    .sucesso h1 { margin: 12px 0 8px; }
+    .sucesso p { margin: 0; font-size: 20px; }
+
+    .coracao {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      animation: cair 2.8s linear forwards;
+      font-size: 24px;
+    }
+
+    @keyframes flutuar {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+
+    @keyframes cair {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    }
+
+    @media (max-width: 420px) {
+      .card { min-height: 340px; }
+      #nao, #sim { min-width: 104px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div id="pergunta">
+      <div class="emoji">💌</div>
+      <h1>Amiga, vamos fazer algo semana que vem?</h1>
+      <div class="buttons">
+        <button id="sim" type="button">SIM</button>
+        <button id="nao" type="button">NÃO</button>
+      </div>
+    </div>
+
+    <div class="sucesso" id="sucesso">
+      <div class="emoji">🥰</div>
+      <h1>Oba! Combinado!</h1>
+      <p>Mal posso esperar! 💖</p>
+    </div>
+
+  </main>
+
+  <script>
+    const nao = document.getElementById('nao');
+    const sim = document.getElementById('sim');
+    const pergunta = document.getElementById('pergunta');
+    const sucesso = document.getElementById('sucesso');
+
+    function fugir() {
+      nao.classList.add('fugindo');
+      const padding = 16;
+      const largura = nao.offsetWidth;
+      const altura = nao.offsetHeight;
+      const maxX = window.innerWidth - largura - padding;
+      const maxY = window.innerHeight - altura - padding;
+
+      let x;
+      let y;
+      let tentativas = 0;
+
+      do {
+        x = padding + Math.random() * Math.max(1, maxX - padding);
+        y = padding + Math.random() * Math.max(1, maxY - padding);
+        tentativas++;
+      } while (
+        tentativas < 20 &&
+        x > window.innerWidth / 2 - 150 &&
+        x < window.innerWidth / 2 + 150 &&
+        y > window.innerHeight / 2 - 170 &&
+        y < window.innerHeight / 2 + 170
+      );
+
+      nao.style.left = x + 'px';
+      nao.style.top = y + 'px';
+      nao.style.transform = `rotate(${Math.floor(Math.random() * 21 - 10)}deg) scale(.96)`;
+    }
+
+    nao.addEventListener('mouseenter', fugir);
+    nao.addEventListener('pointerdown', function (event) {
+      event.preventDefault();
+      fugir();
+    });
+    nao.addEventListener('touchstart', function (event) {
+      event.preventDefault();
+      fugir();
+    }, { passive: false });
+
+    sim.addEventListener('click', function () {
+      pergunta.style.display = 'none';
+      nao.style.display = 'none';
+      sucesso.style.display = 'block';
+
+      for (let i = 0; i < 30; i++) {
+        setTimeout(function () {
+          const coracao = document.createElement('span');
+          coracao.className = 'coracao';
+          coracao.textContent = ['💖', '💕', '💗', '✨'][Math.floor(Math.random() * 4)];
+          coracao.style.left = Math.random() * 100 + 'vw';
+          coracao.style.animationDuration = (2 + Math.random() * 2) + 's';
+          document.body.appendChild(coracao);
+          setTimeout(function () { coracao.remove(); }, 4500);
+        }, i * 70);
+      }
+    });
+
+    window.addEventListener('resize', fugir);
+  </script>
+</body>
+</html>
